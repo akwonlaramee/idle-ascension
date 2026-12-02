@@ -2,7 +2,8 @@
 const express = require('express');
 const Stripe = require('stripe');
 const fs = require('node:fs');
-const path = require('node:path');\nrequire('dotenv').config({path:path.join(__dirname,'.env')});
+const path = require('node:path');
+require('dotenv').config({path:path.join(__dirname,'.env')});
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
