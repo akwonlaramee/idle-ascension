@@ -79,6 +79,8 @@ async function run() {
     const duelState = await duel[0].next(m => m.type === 'state' && m.state?.players?.length === 2);
     assert.equal(duelState.state.mode, 'duel');
     assert.equal(new Set(duelState.state.players.map(p => p.id)).size, 2);
+    assert.ok(Number.isInteger(duelState.state.elapsedSec) && duelState.state.elapsedSec >= 0, 'server state must include a non-negative match timer');
+    assert.ok(duelState.state.players.every(p => p.kills === 0 && p.deaths === 0), 'new match players must start with clean KO/death stats');
 
     // Movement is server-clamped even if a client sends an extreme input.
     duel[0].send({ type: 'action', action: 'move', x: 999, z: -999 });
