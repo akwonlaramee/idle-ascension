@@ -145,7 +145,33 @@ async function run() {
     assert.equal(teamState.state.mode, 'skirmish');
     assert.equal(teamState.state.players.filter(p => p.team === 0).length, 3);
     assert.equal(teamState.state.players.filter(p => p.team === 1).length, 3);
-    console.log('Arena integration tests passed: 1v1 matchmaking, bounded movement, disconnect cleanup, and 3v3 teams.');
+    // A fresh duel must publish a complete results snapshot when one fighter is eliminated.
+    const finals = [connect(url), connect(url)];
+    clients.push(...finals);
+    for (let i = 0; i < finals.length; i++) {
+      await finals[i].next(m => m.type === 'hello');
+      finals[i].send({ type: 'identify', name: `Finalist ${i}` });
+      finals[i].send({ type: 'queue', mode: 'duel' });
+    }
+    await Promise.all(finals.map(c => c.next(m => m.type === 'match_found')));
+    const finalIds = finals.map(c => c.messages.find(m => m.type === 'match_found').playerId);
+    for (let step = 0; step < 6; step++) {
+      finals[0].send({ type: 'action', action: 'move', x: 1, z: 0 });
+      finals[1].send({ type: 'action', action: 'move', x: -1, z: 0 });
+      await wait(55);
+    }
+    let matchEnd;
+    for (let hit = 0; hit < 9; hit++) {
+      finals[0].send({ type: 'action', action: 'attack' });
+      if (hit < 8) await finals[1].next(m => m.type === 'combat_event' && m.event === 'hit' && m.targetId === finalIds[1], 3000, 'final duel hit');
+      else matchEnd = await finals[0].next(m => m.type === 'match_end', 3000, 'match results snapshot');
+      if (hit < 8) await wait(570);
+    }
+    assert.ok(Array.isArray(matchEnd.players) && matchEnd.players.length === 2, 'match end must include final player results');
+    assert.equal(matchEnd.players.find(p => p.id === finalIds[0]).kills, 1, 'winner result must include one KO');
+    assert.equal(matchEnd.players.find(p => p.id === finalIds[1]).deaths, 1, 'eliminated result must include one death');
+    assert.equal(matchEnd.winnerTeam, 0, 'duel winner team must be reported');
+    console.log('Arena integration tests passed: 1v1 matchmaking, bounded movement, disconnect cleanup, 3v3 teams, and final PvP results.');
   } finally {
     for (const client of clients) {
       try { client.ws.close(); } catch {}
