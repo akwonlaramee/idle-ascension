@@ -19,7 +19,8 @@ const catalog = Object.freeze({
   celestial_outfit: { name: 'Celestial Outfit', description: 'A cosmetic outfit entitlement. No combat advantage.', amount: 799, currency: 'cad' }
 });
 const ledgerPath = path.join(__dirname, 'test-purchase-ledger.jsonl');
-const processedEventIds = new Set();\ntry { for (const line of fs.readFileSync(ledgerPath,'utf8').split('\\n')) { if (!line.trim()) continue; const row=JSON.parse(line); if(row.eventId) processedEventIds.add(row.eventId); } } catch {}
+const processedEventIds = new Set();
+try { for (const line of fs.readFileSync(ledgerPath,'utf8').split('\n')) { if (!line.trim()) continue; const row=JSON.parse(line); if(row.eventId) processedEventIds.add(row.eventId); } } catch {}
 const rate = new Map();
 function limited(req,res,next) {
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
