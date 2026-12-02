@@ -87,6 +87,25 @@ async function run() {
     const moved = bounded.state.players.find(p => p.id === duel[0].messages.find(m => m.type === 'match_found').playerId);
     assert.ok(Math.abs(moved.x) <= 14 && Math.abs(moved.z) <= 14, 'server must clamp arena coordinates');
 
+    // Bring both duelists into sword range, then verify authoritative damage and cooldowns.
+    const playerA = duel[0].messages.find(m => m.type === 'match_found').playerId;
+    const playerB = duel[1].messages.find(m => m.type === 'match_found').playerId;
+    for (let step = 0; step < 5; step++) {
+      duel[0].send({ type: 'action', action: 'move', x: 1, z: 1 });
+      duel[1].send({ type: 'action', action: 'move', x: -1, z: -1 });
+      await wait(55);
+    }
+    duel[0].send({ type: 'action', action: 'attack' });
+    await duel[1].next(m => m.type === 'combat_event' && m.event === 'hit' && m.targetId === playerB);
+    await wait(140);
+    const hitState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(hitState.state.players.find(p => p.id === playerB).hp, 88, 'a sword hit must deal 12 server-side damage');
+    duel[0].send({ type: 'action', action: 'attack' });
+    await wait(150);
+    const cooldownState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(cooldownState.state.players.find(p => p.id === playerB).hp, 88, 'attack cooldown must prevent immediate repeat damage');
+    assert.ok(hitState.state.players.some(p => p.id === playerA));
+
     duel[1].ws.close();
     await duel[0].next(m => m.type === 'return_to_lobby');
     duel[0].ws.close();
