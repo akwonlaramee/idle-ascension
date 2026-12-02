@@ -9,7 +9,7 @@ An original anime-inspired 3D action RPG for desktop and mobile browsers.
 - Ten realm themes, XP/levels, gold, gems, power mastery, weapon reforging, potions, quests and local saves.
 - Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
 
-## Run the game and test checkout locally
+## Current gameplay additions\n- Three distinct enemy archetypes with different durability, speed and attack damage.\n- Collectible gold, Rift Shards and healing potions dropped into the arena.\n- Three-hit sword combos, finisher damage, dodge window, lock-on camera and guardian Phase II.\n- Level-up talent points for Might, Vitality and Fortune; weapon reforging and hunter milestone contracts.\n- Realm portals, rune-lit arena dressing and added hero armor details.\n\n## Enable the public static preview\nThe repository includes a GitHub Pages deployment workflow, but the repository owner must enable Pages once: open **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then the workflow can publish the static game. GitHub Pages cannot run the Stripe API or WebSocket server; those require a separate Node host.\n\n## Run the game and test checkout locally
 Requires Node.js 20+.
 
 ```sh
@@ -26,7 +26,7 @@ Open http://localhost:3000. This runs the game and same-origin API routes togeth
 3. Copy `server/.env.example` to `server/.env`, add the test secret key and webhook signing secret, and set `APP_URL` to the public URL of the test server.
 4. Start the payment server. Use Stripe test card numbers from Stripe's documentation; never enter real card details in test mode.
 
-The test server intentionally refuses live keys. The webhook verifies Stripe signatures and writes a local development audit ledger. It does **not** grant paid entitlements yet: a real launch requires authenticated player accounts, a durable database, idempotent entitlement fulfillment, refunds/disputes/tax handling, privacy/consumer disclosures, production monitoring and a properly verified live Stripe account with bank payouts. The local JSONL ledger is not production storage. GitHub Pages serves only static files; its static hosting does not run the payment API.
+The test server intentionally refuses live keys. The webhook verifies Stripe signatures and writes a local development audit ledger. Stripe notes that an under-18 account needs a legal guardian to become account owner before it can accept charges or transfer funds. In Canada, the first payout commonly has a 7-business-day delay, with a typical default speed of 3 business days afterward; exact payout timing depends on account verification and Stripe's schedule. See [Stripe's age requirements](https://support.stripe.com/questions/age-requirement-to-create-a-stripe-account) and [Canada payout timing](https://support.stripe.com/questions/default-payout-speeds-in-europe-and-canada?locale=en-GB). It does **not** grant paid entitlements yet: a real launch requires authenticated player accounts, a durable database, idempotent entitlement fulfillment, refunds/disputes/tax handling, privacy/consumer disclosures, production monitoring and a properly verified live Stripe account with bank payouts. The local JSONL ledger is not production storage. GitHub Pages serves only static files; its static hosting does not run the payment API.
 
 ### Environment variables
 See `server/.env.example`. Never commit real API keys or webhook secrets. Keep secrets on the server only.
