@@ -22,6 +22,9 @@ jobs:
       - name: Install server dependencies
         run: npm install
         working-directory: server
+      - name: Test online arena matchmaking and server rules
+        run: npm test
+        working-directory: server
       - name: Smoke test payments fail closed without secrets
         run: |
           node payment-server.js &
