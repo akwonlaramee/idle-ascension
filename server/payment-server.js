@@ -10,10 +10,10 @@ const PORT = Number(process.env.PORT || 3000);
 const APP_URL = process.env.APP_URL || 'http://localhost:3000';
 const secret = process.env.STRIPE_SECRET_KEY || '';
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
-if (!secret.startsWith('sk_test_')) {
+if (!secret.startsWith('sk_test_') || secret.includes('replace_me')) {
   console.error('Payments disabled: set STRIPE_SECRET_KEY to a Stripe TEST secret (sk_test_...).');
 }
-const stripe = secret.startsWith('sk_test_') ? new Stripe(secret) : null;
+const stripe = secret.startsWith('sk_test_') && !secret.includes('replace_me') ? new Stripe(secret) : null;
 const catalog = Object.freeze({
   founder_aura: { name: 'Founder Aura', description: 'A cosmetic golden aura effect. No combat advantage.', amount: 499, currency: 'cad' },
   celestial_outfit: { name: 'Celestial Outfit', description: 'A cosmetic outfit entitlement. No combat advantage.', amount: 799, currency: 'cad' }
@@ -33,7 +33,7 @@ app.get('/api/store',(_req,res)=>res.json({mode:'test',items:Object.entries(cata
 
 // Stripe needs the unmodified raw body to verify the webhook signature.
 app.post('/api/stripe-webhook', express.raw({type:'application/json'}), (req,res)=>{
-  if (!stripe || !webhookSecret) return res.status(503).send('Test payments are not configured.');
+  if (!stripe || !webhookSecret.startsWith('whsec_') || webhookSecret.includes('replace_me')) return res.status(503).send('Test payments are not configured.');
   const signature=req.headers['stripe-signature'];
   let event;
   try { event=stripe.webhooks.constructEvent(req.body,signature,webhookSecret); }
