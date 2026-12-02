@@ -7,10 +7,10 @@ const now = () => Date.now();
 function send(ws,type,payload={}) { if(ws.readyState===ws.OPEN) ws.send(JSON.stringify({type,...payload})); }
 function safeName(v) { return String(v||'Wanderer').replace(/[^a-zA-Z0-9 _-]/g,'').trim().slice(0,16)||'Wanderer'; }
 function removeFromQueue(ws) { for(const q of Object.values(queues)){const i=q.indexOf(ws);if(i>=0)q.splice(i,1);} }
-function publicState(room) { return {id:room.id,mode:room.mode,tick:room.tick,players:[...room.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,x:p.x,z:p.z,hp:p.hp,maxHp:p.maxHp,alive:p.alive,kills:p.kills,deaths:p.deaths,invulnerable:p.invulnerableUntil>now()}))}; }
+function publicState(room) { return {id:room.id,mode:room.mode,tick:room.tick,elapsedSec:Math.max(0,Math.floor((now()-room.startedAt)/1000)),players:[...room.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,x:p.x,z:p.z,hp:p.hp,maxHp:p.maxHp,alive:p.alive,kills:p.kills,deaths:p.deaths,invulnerable:p.invulnerableUntil>now()}))}; }
 function broadcast(room,type,payload={}) { const packet=JSON.stringify({type,...payload});for(const p of room.players.values())if(p.ws.readyState===p.ws.OPEN)p.ws.send(packet); }
 function startRoom(mode,players) {
- const id=crypto.randomUUID(),room={id,mode,tick:0,players:new Map(),lastBroadcast:0};
+ const id=crypto.randomUUID(),room={id,mode,tick:0,startedAt:now(),players:new Map(),lastBroadcast:0};
  players.forEach((ws,i)=>{const meta=clients.get(ws),team=mode==='duel'?i:i%2,p={id:meta.id,ws,name:meta.name,team,x:team?5:-5,z:i%2?2:-2,hp:100,maxHp:100,alive:true,kills:0,deaths:0,lastMove:0,lastAttack:0,lastPower:0,lastDodge:0,invulnerableUntil:0};room.players.set(p.id,p);meta.roomId=id;send(ws,'match_found',{roomId:id,mode,playerId:p.id,team,state:publicState(room)});});
  rooms.set(id,room);
 }
