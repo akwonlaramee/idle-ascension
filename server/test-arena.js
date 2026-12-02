@@ -91,8 +91,8 @@ async function run() {
     const playerA = duel[0].messages.find(m => m.type === 'match_found').playerId;
     const playerB = duel[1].messages.find(m => m.type === 'match_found').playerId;
     for (let step = 0; step < 5; step++) {
-      duel[0].send({ type: 'action', action: 'move', x: 1, z: 1 });
-      duel[1].send({ type: 'action', action: 'move', x: -1, z: -1 });
+      duel[0].send({ type: 'action', action: 'move', x: 1, z: step < 3 ? 1 : 0 });
+      duel[1].send({ type: 'action', action: 'move', x: -1, z: step < 3 ? -1 : 0 });
       await wait(55);
     }
     duel[0].send({ type: 'action', action: 'attack' });
