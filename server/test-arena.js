@@ -1,0 +1,117 @@
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const net = require('node:net');
+const WebSocket = require('ws');
+
+const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+async function freePort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => server.listen(0, '127.0.0.1', resolve).once('error', reject));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+function connect(url) {
+  const ws = new WebSocket(url);
+  const messages = [];
+  const waiters = [];
+  ws.on('message', raw => {
+    const message = JSON.parse(raw.toString());
+    messages.push(message);
+    for (let i = waiters.length - 1; i >= 0; i--) {
+      if (waiters[i].test(message)) {
+        const waiter = waiters.splice(i, 1)[0];
+        clearTimeout(waiter.timer);
+        waiter.resolve(message);
+      }
+    }
+  });
+  function next(test, timeout = 4000) {
+    const found = messages.find(test);
+    if (found) return Promise.resolve(found);
+    return new Promise((resolve, reject) => {
+      const waiter = { test, resolve, timer: setTimeout(() => {
+        const index = waiters.indexOf(waiter);
+        if (index >= 0) waiters.splice(index, 1);
+        reject(new Error('Timed out waiting for arena message'));
+      }, timeout) };
+      waiters.push(waiter);
+    });
+  }
+  return { ws, messages, next, send: value => ws.send(JSON.stringify(value)) };
+}
+async function run() {
+  const port = await freePort();
+  const server = spawn(process.execPath, ['arena-server.js'], {
+    cwd: __dirname,
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let serverOutput = '';
+  server.stdout.on('data', chunk => serverOutput += chunk.toString());
+  server.stderr.on('data', chunk => serverOutput += chunk.toString());
+  const clients = [];
+  try {
+    const url = `ws://127.0.0.1:${port}`;
+    let ready = false;
+    for (let i = 0; i < 40; i++) {
+      try {
+        const probe = new WebSocket(url);
+        await new Promise((resolve, reject) => {
+          probe.once('open', resolve);
+          probe.once('error', reject);
+        });
+        probe.close();
+        ready = true;
+        break;
+      } catch { await wait(100); }
+    }
+    assert.equal(ready, true, `arena server failed to start: ${serverOutput}`);
+
+    const duel = [connect(url), connect(url)];
+    clients.push(...duel);
+    for (let i = 0; i < duel.length; i++) {
+      await duel[i].next(m => m.type === 'hello');
+      duel[i].send({ type: 'identify', name: `Duelist ${i}` });
+      duel[i].send({ type: 'queue', mode: 'duel' });
+    }
+    await Promise.all(duel.map(c => c.next(m => m.type === 'match_found')));
+    const duelState = await duel[0].next(m => m.type === 'state' && m.state?.players?.length === 2);
+    assert.equal(duelState.state.mode, 'duel');
+    assert.equal(new Set(duelState.state.players.map(p => p.id)).size, 2);
+
+    // Movement is server-clamped even if a client sends an extreme input.
+    duel[0].send({ type: 'action', action: 'move', x: 999, z: -999 });
+    await wait(160);
+    const bounded = duel[0].messages.filter(m => m.type === 'state').at(-1);
+    const moved = bounded.state.players.find(p => p.id === duel[0].messages.find(m => m.type === 'match_found').playerId);
+    assert.ok(Math.abs(moved.x) <= 14 && Math.abs(moved.z) <= 14, 'server must clamp arena coordinates');
+
+    duel[1].ws.close();
+    await duel[0].next(m => m.type === 'return_to_lobby');
+    duel[0].ws.close();
+
+    const skirmish = Array.from({ length: 6 }, () => connect(url));
+    clients.push(...skirmish);
+    for (let i = 0; i < skirmish.length; i++) {
+      await skirmish[i].next(m => m.type === 'hello');
+      skirmish[i].send({ type: 'queue', mode: 'skirmish' });
+    }
+    await Promise.all(skirmish.map(c => c.next(m => m.type === 'match_found')));
+    const teamState = await skirmish[0].next(m => m.type === 'state' && m.state?.players?.length === 6);
+    assert.equal(teamState.state.mode, 'skirmish');
+    assert.equal(teamState.state.players.filter(p => p.team === 0).length, 3);
+    assert.equal(teamState.state.players.filter(p => p.team === 1).length, 3);
+    console.log('Arena integration tests passed: 1v1 matchmaking, bounded movement, disconnect cleanup, and 3v3 teams.');
+  } finally {
+    for (const client of clients) {
+      try { client.ws.close(); } catch {}
+    }
+    server.kill('SIGTERM');
+    await wait(100);
+  }
+}
+run().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
