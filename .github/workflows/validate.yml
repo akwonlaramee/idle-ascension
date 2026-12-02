@@ -1,0 +1,24 @@
+name: Validate game and server
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser game module
+        run: node --input-type=module --check < src/game.js
+      - name: Check server JavaScript
+        run: |
+          node --check server/arena-server.js
+          node --check server/payment-server.js
+      - name: Install server dependencies
+        run: npm install
+        working-directory: server
