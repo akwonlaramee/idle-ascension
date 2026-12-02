@@ -49,4 +49,4 @@ Use original names, characters, silhouettes, music, logos, power effects and sto
 - Added PvP matchmaking UI with configurable WebSocket endpoint, 1v1 duel and 3v3 skirmish queues, cancel/leave support and match state feedback.
 - Added remote opponent avatar proxies and interpolation from authoritative server state.
 - Basic sword attacks, powers, movement and dodge actions are sent to the arena server during matches; local PvE spawning is suspended while in a match.
-- The local arena server still requires a public TLS WebSocket host, authentication, server persistence, reconnect handling, moderation and security/load testing before real players can use it.
+- The local arena server now has automated WebSocket integration coverage for 1v1 matchmaking, 3v3 team balancing, movement bounds and disconnect cleanup. It still requires a public TLS WebSocket host, authentication, server persistence, reconnect handling, moderation and security/load testing before real players can use it.
