@@ -9,7 +9,17 @@ An original anime-inspired 3D action RPG for desktop and mobile browsers.
 - Ten realm themes, XP/levels, gold, gems, power mastery, weapon reforging, potions, quests and local saves.
 - Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
 
-## Current gameplay additions\n- Three distinct enemy archetypes with different durability, speed and attack damage.\n- Collectible gold, Rift Shards and healing potions dropped into the arena.\n- Three-hit sword combos, finisher damage, dodge window, lock-on camera and guardian Phase II.\n- Level-up talent points for Might, Vitality and Fortune; weapon reforging and hunter milestone contracts.\n- Realm portals, rune-lit arena dressing and added hero armor details.\n\n## Enable the public static preview\nThe repository includes a GitHub Pages deployment workflow, but the repository owner must enable Pages once: open **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then the workflow can publish the static game. GitHub Pages cannot run the Stripe API or WebSocket server; those require a separate Node host.\n\n## Run the game and test checkout locally
+## Current gameplay additions
+- Three distinct enemy archetypes with different durability, speed and attack damage.
+- Collectible gold, Rift Shards and healing potions dropped into the arena.
+- Three-hit sword combos, finisher damage, dodge window, lock-on camera and guardian Phase II.
+- Level-up talent points for Might, Vitality and Fortune; weapon reforging and hunter milestone contracts.
+- Realm portals, rune-lit arena dressing and added hero armor details.
+
+## Enable the public static preview
+The repository includes a GitHub Pages deployment workflow, but the repository owner must enable Pages once: open **Settings → Pages → Build and deployment → Source: GitHub Actions**. Then the workflow can publish the static game. GitHub Pages cannot run the Stripe API or WebSocket server; those require a separate Node host.
+
+## Run the game and test checkout locally
 Requires Node.js 20+.
 
 ```sh
