@@ -6,7 +6,8 @@
   "main": "arena-server.js",
   "scripts": {
     "start": "node arena-server.js",
-    "payments": "node payment-server.js"
+    "payments": "node payment-server.js",
+    "test": "node test-arena.js"
   },
   "dependencies": {
     "ws": "^8.18.0",
