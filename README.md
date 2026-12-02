@@ -7,7 +7,7 @@ An original anime-inspired 3D action RPG for desktop and mobile browsers.
 - Three-hit sword combo, dash with a brief evade window, Arc Nova, healing and nine original supernatural disciplines.
 - Enemy pursuit and telegraphed attacks; guardian challenge with an enrage phase.
 - Ten realm themes, XP/levels, gold, gems, power mastery, weapon reforging, potions, quests and local saves.
-- Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
+- Online PvP matchmaking panel wired to the WebSocket arena prototype, with 1v1/3v3 queues, replicated player avatars, server-state updates and networked basic attacks/powers/dodges (development server only).\n- Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
 
 ## Current gameplay additions
 - Three distinct enemy archetypes with different durability, speed and attack damage.
@@ -42,7 +42,7 @@ The test server intentionally refuses live keys. The webhook verifies Stripe sig
 See `server/.env.example`. Never commit real API keys or webhook secrets. Keep secrets on the server only.
 
 ## Online multiplayer status
-The WebSocket arena is a development scaffold for 1v1 and 3v3 matchmaking. It is not yet connected to the browser game, deployed, load-tested or hardened. Do not advertise it as live PvP.
+The browser client now connects to the WebSocket arena prototype for 1v1 and 3v3 matchmaking and displays replicated opponents. The server is still a development prototype: no login/authentication, durable player profiles, ranked rating, production TLS deployment, anti-cheat, reconnect flow, moderation or load testing. It is not a public live service yet.
 
 ## Safety, fairness and IP
 - Use original characters, art, names, effects, music and lore.
