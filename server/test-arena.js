@@ -156,8 +156,8 @@ async function run() {
     await Promise.all(finals.map(c => c.next(m => m.type === 'match_found')));
     const finalIds = finals.map(c => c.messages.find(m => m.type === 'match_found').playerId);
     for (let step = 0; step < 6; step++) {
-      finals[0].send({ type: 'action', action: 'move', x: 1, z: 1 });
-      finals[1].send({ type: 'action', action: 'move', x: -1, z: -1 });
+      finals[0].send({ type: 'action', action: 'move', x: 1, z: step < 3 ? 1 : 0 });
+      finals[1].send({ type: 'action', action: 'move', x: -1, z: step < 3 ? -1 : 0 });
       await wait(55);
     }
     let matchEnd;
