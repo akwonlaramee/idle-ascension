@@ -22,3 +22,16 @@ jobs:
       - name: Install server dependencies
         run: npm install
         working-directory: server
+      - name: Smoke test payments fail closed without secrets
+        run: |
+          node payment-server.js &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for attempt in {1..10}; do
+            if curl -fsS http://127.0.0.1:3000/api/health > /tmp/health.json; then break; fi
+            sleep 1
+          done
+          grep -q '"paymentsEnabled":false' /tmp/health.json
+          STATUS=$(curl -s -o /tmp/checkout.json -w '%{http_code}' -X POST http://127.0.0.1:3000/api/create-checkout-session -H 'Content-Type: application/json' -d '{"productId":"founder_aura"}')
+          test "$STATUS" = "503"
+        working-directory: server
