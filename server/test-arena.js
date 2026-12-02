@@ -106,6 +106,28 @@ async function run() {
     assert.equal(cooldownState.state.players.find(p => p.id === playerB).hp, 88, 'attack cooldown must prevent immediate repeat damage');
     assert.ok(hitState.state.players.some(p => p.id === playerA));
 
+    // Powers have a stronger hit and their own independent cooldown.
+    duel[0].send({ type: 'action', action: 'power' });
+    await duel[1].next(m => m.type === 'combat_event' && m.event === 'hit' && m.targetId === playerB && m.power === true, 4000, 'power hit');
+    await wait(140);
+    const powerState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(powerState.state.players.find(p => p.id === playerB).hp, 60, 'a power hit must deal 28 server-side damage');
+    duel[0].send({ type: 'action', action: 'power' });
+    await wait(140);
+    const powerCooldownState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(powerCooldownState.state.players.find(p => p.id === playerB).hp, 60, 'power cooldown must prevent immediate repeat damage');
+
+    // Dodge grants a short server-side invulnerability window.
+    duel[1].send({ type: 'action', action: 'dodge', dx: -1, dz: 0 });
+    await duel[1].next(m => m.type === 'combat_event' && m.event === 'dodge' && m.playerId === playerB, 4000, 'dodge event');
+    const dodgeState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(dodgeState.state.players.find(p => p.id === playerB).invulnerable, true, 'dodge must grant invulnerability');
+    await wait(300);
+    duel[0].send({ type: 'action', action: 'attack' });
+    await duel[0].next(m => m.type === 'combat_event' && m.event === 'miss', 4000, 'attack blocked during dodge');
+    const dodgedState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    assert.equal(dodgedState.state.players.find(p => p.id === playerB).hp, 60, 'an invulnerable dodging player must take no damage');
+
     duel[1].ws.close();
     await duel[0].next(m => m.type === 'return_to_lobby', 7000, 'disconnect lobby notification');
     duel[0].ws.close();
