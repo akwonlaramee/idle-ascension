@@ -15,7 +15,7 @@ function startRoom(mode,players) {
  rooms.set(id,room);
 }
 function matchQueue(mode){const q=queues[mode],needed=mode==='duel'?2:6;while(q.length>=needed){const group=q.splice(0,needed).filter(ws=>ws.readyState===ws.OPEN);if(group.length===needed)startRoom(mode,group);}}
-function finishRoom(room,winnerTeam){broadcast(room,'match_end',{winnerTeam,result:'complete'});for(const p of room.players.values()){const m=clients.get(p.ws);if(m)m.roomId=null;send(p.ws,'return_to_lobby');}rooms.delete(room.id);}
+function finishRoom(room,winnerTeam){const finalPlayers=[...room.players.values()].map(p=>({id:p.id,name:p.name,team:p.team,kills:p.kills,deaths:p.deaths,alive:p.alive,hp:p.hp,maxHp:p.maxHp}));broadcast(room,'match_end',{winnerTeam,result:'complete',mode:room.mode,elapsedSec:Math.max(0,Math.floor((now()-room.startedAt)/1000)),players:finalPlayers});for(const p of room.players.values()){const m=clients.get(p.ws);if(m)m.roomId=null;send(p.ws,'return_to_lobby');}rooms.delete(room.id);}
 function handleAction(ws,msg){
  const meta=clients.get(ws),room=meta&&rooms.get(meta.roomId);if(!room)return send(ws,'error',{message:'You are not in a match.'});
  const p=room.players.get(meta.id);if(!p||!p.alive)return;const t=now();
