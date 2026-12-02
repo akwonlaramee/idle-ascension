@@ -120,7 +120,7 @@ async function run() {
     // Dodge grants a short server-side invulnerability window.
     duel[1].send({ type: 'action', action: 'dodge', dx: -1, dz: 0 });
     await duel[1].next(m => m.type === 'combat_event' && m.event === 'dodge' && m.playerId === playerB, 4000, 'dodge event');
-    const dodgeState = duel[1].messages.filter(m => m.type === 'state').at(-1);
+    const dodgeState = await duel[1].next(m => m.type === 'state' && m.state?.players?.find(p => p.id === playerB)?.invulnerable === true, 4000, 'dodge invulnerability state');
     assert.equal(dodgeState.state.players.find(p => p.id === playerB).invulnerable, true, 'dodge must grant invulnerability');
     await wait(300);
     duel[0].send({ type: 'action', action: 'attack' });
