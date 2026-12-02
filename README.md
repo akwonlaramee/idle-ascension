@@ -1,1 +1,1 @@
-# idle-ascension
+# Idle Ascension
