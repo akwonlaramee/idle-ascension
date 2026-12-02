@@ -1,0 +1,6 @@
+.env
+server/.env
+server/test-purchase-ledger.jsonl
+node_modules/
+server/node_modules/
+.DS_Store
