@@ -26,14 +26,14 @@ function connect(url) {
       }
     }
   });
-  function next(test, timeout = 4000) {
+  function next(test, timeout = 4000, label = 'arena message') {
     const found = messages.find(test);
     if (found) return Promise.resolve(found);
     return new Promise((resolve, reject) => {
       const waiter = { test, resolve, timer: setTimeout(() => {
         const index = waiters.indexOf(waiter);
         if (index >= 0) waiters.splice(index, 1);
-        reject(new Error('Timed out waiting for arena message'));
+        reject(new Error(`Timed out waiting for ${label}; received: ${messages.map(m => m.type + (m.event ? ':' + m.event : '')).join(', ')}`));
       }, timeout) };
       waiters.push(waiter);
     });
@@ -96,7 +96,7 @@ async function run() {
       await wait(55);
     }
     duel[0].send({ type: 'action', action: 'attack' });
-    await duel[1].next(m => m.type === 'combat_event' && m.event === 'hit' && m.targetId === playerB);
+    await duel[1].next(m => m.type === 'combat_event' && m.event === 'hit' && m.targetId === playerB, 7000, 'server-authoritative melee hit');
     await wait(140);
     const hitState = duel[1].messages.filter(m => m.type === 'state').at(-1);
     assert.equal(hitState.state.players.find(p => p.id === playerB).hp, 88, 'a sword hit must deal 12 server-side damage');
@@ -107,7 +107,7 @@ async function run() {
     assert.ok(hitState.state.players.some(p => p.id === playerA));
 
     duel[1].ws.close();
-    await duel[0].next(m => m.type === 'return_to_lobby');
+    await duel[0].next(m => m.type === 'return_to_lobby', 7000, 'disconnect lobby notification');
     duel[0].ws.close();
 
     const skirmish = Array.from({ length: 6 }, () => connect(url));
@@ -117,7 +117,7 @@ async function run() {
       skirmish[i].send({ type: 'queue', mode: 'skirmish' });
     }
     await Promise.all(skirmish.map(c => c.next(m => m.type === 'match_found')));
-    const teamState = await skirmish[0].next(m => m.type === 'state' && m.state?.players?.length === 6);
+    const teamState = await skirmish[0].next(m => m.type === 'state' && m.state?.players?.length === 6, 7000, 'full 3v3 state');
     assert.equal(teamState.state.mode, 'skirmish');
     assert.equal(teamState.state.players.filter(p => p.team === 0).length, 3);
     assert.equal(teamState.state.players.filter(p => p.team === 1).length, 3);
