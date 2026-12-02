@@ -34,3 +34,12 @@ Use original names, characters, silhouettes, music, logos, power effects and sto
 - Rift Shard drops were added to regular enemies (chance-based) and guardians (guaranteed).
 - A standalone WebSocket arena-server development scaffold supports 1v1 and 3v3 queueing, server-validated movement bounds, cooldowns, damage and match-end detection.
 - The browser client is still a local single-player build. The arena server has not yet been wired into the client, deployed, load-tested, or hardened. Production online PvP remains incomplete.
+
+
+## Recent gameplay and payment prototype update
+- Three-hit sword combo with a stronger finisher and impact particle effects.
+- Guardian challenge control, boss enrage at half health, faster Phase II attacks and telegraphed attack ring.
+- Dash evade window, target lock toggle (T), healing potion use (F), weapon reforging and gold-based upgrade.
+- Cosmetic-only Founder Aura and Celestial Outfit store entries.
+- Added a Stripe Checkout test-mode backend with server-side fixed-price catalog, raw-body webhook signature verification, duplicate-event guard and local test ledger.
+- Live payments are deliberately blocked. A verified adult account representative, bank payout setup, hosted server, durable database, authenticated entitlements and production compliance are required before launch.
