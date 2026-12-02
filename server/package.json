@@ -1,0 +1,10 @@
+{
+  "name": "dark-realms-arena-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development WebSocket matchmaking and authoritative combat prototype for Idle Ascension: Dark Realms",
+  "main": "arena-server.js",
+  "scripts": { "start": "node arena-server.js" },
+  "dependencies": { "ws": "^8.18.0" },
+  "engines": { "node": ">=20" }
+}
