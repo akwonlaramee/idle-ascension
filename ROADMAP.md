@@ -33,7 +33,7 @@ Use original names, characters, silhouettes, music, logos, power effects and sto
 - Guardian phase transition triggers at 50% HP with an enrage visual burst and faster attack cadence.
 - Rift Shard drops were added to regular enemies (chance-based) and guardians (guaranteed).
 - A standalone WebSocket arena-server development scaffold supports 1v1 and 3v3 queueing, server-validated movement bounds, cooldowns, damage and match-end detection.
-- The browser client is still a local single-player build. The arena server has not yet been wired into the client, deployed, load-tested, or hardened. Production online PvP remains incomplete.
+- The browser now includes a PvP panel that connects to the WebSocket arena prototype, joins 1v1/3v3 queues, renders remote player proxies and sends movement/attack/power/dodge actions. The server remains a development prototype and has not been deployed, authenticated, load-tested or hardened. Production online PvP remains incomplete.
 
 
 ## Recent gameplay and payment prototype update
@@ -43,3 +43,10 @@ Use original names, characters, silhouettes, music, logos, power effects and sto
 - Cosmetic-only Founder Aura and Celestial Outfit store entries.
 - Added a Stripe Checkout test-mode backend with server-side fixed-price catalog, raw-body webhook signature verification, duplicate-event guard and local test ledger.
 - Live payments are deliberately blocked. A verified adult account representative, bank payout setup, hosted server, durable database, authenticated entitlements and production compliance are required before launch.
+
+
+## Latest PvP client integration
+- Added PvP matchmaking UI with configurable WebSocket endpoint, 1v1 duel and 3v3 skirmish queues, cancel/leave support and match state feedback.
+- Added remote opponent avatar proxies and interpolation from authoritative server state.
+- Basic sword attacks, powers, movement and dodge actions are sent to the arena server during matches; local PvE spawning is suspended while in a match.
+- The local arena server still requires a public TLS WebSocket host, authentication, server persistence, reconnect handling, moderation and security/load testing before real players can use it.
