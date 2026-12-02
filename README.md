@@ -43,7 +43,7 @@ The test server intentionally refuses live keys. The webhook verifies Stripe sig
 See `server/.env.example`. Never commit real API keys or webhook secrets. Keep secrets on the server only.
 
 ## Online multiplayer status
-The browser client now connects to the WebSocket arena prototype for 1v1 and 3v3 matchmaking and displays replicated opponents. The server is still a development prototype: no login/authentication, durable player profiles, ranked rating, production TLS deployment, anti-cheat, reconnect flow, moderation or load testing. It is not a public live service yet.
+The browser client now connects to the WebSocket arena prototype for 1v1 and 3v3 matchmaking and displays replicated opponents with live nameplates and health bars. Arena combat now applies server-side sword and power damage, separate attack/power cooldowns, and a dodge invulnerability window. Automated integration tests cover 1v1/3v3 matchmaking, movement bounds, sword/power damage, cooldowns, dodge protection and disconnect cleanup. The server is still a development prototype: no login/authentication, durable player profiles, ranked rating, production TLS deployment, anti-cheat, reconnect flow, moderation or load testing. It is not a public live service yet.
 
 ## Safety, fairness and IP
 - Use original characters, art, names, effects, music and lore.
