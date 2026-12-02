@@ -7,7 +7,8 @@ An original anime-inspired 3D action RPG for desktop and mobile browsers.
 - Three-hit sword combo, dash with a brief evade window, Arc Nova, healing and nine original supernatural disciplines.
 - Enemy pursuit and telegraphed attacks; guardian challenge with an enrage phase.
 - Ten realm themes, XP/levels, gold, gems, power mastery, weapon reforging, potions, quests and local saves.
-- Online PvP matchmaking panel wired to the WebSocket arena prototype, with 1v1/3v3 queues, replicated player avatars, server-state updates and networked basic attacks/powers/dodges (development server only).\n- Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
+- Online PvP matchmaking panel wired to the WebSocket arena prototype, with 1v1/3v3 queues, replicated player avatars, server-state updates and networked basic attacks/powers/dodges (development server only).
+- Cosmetic-only shop concepts and a Stripe Checkout **test-mode** backend scaffold.
 
 ## Current gameplay additions
 - Three distinct enemy archetypes with different durability, speed and attack damage.
